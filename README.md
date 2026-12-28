@@ -1,24 +1,25 @@
 <div align="center">
-  <img src="source/web/images/logo-readme.png" alt="Gbcserver-Go logo" width="160">
-  <h1>Gbcserver-Go · Cloudflare Workers 免费版</h1>
-  <p>面向绝大多数 Minecraft 服主的零服务器、免绑卡、开箱即用网页与插件后端（<code>cloudflare</code> 分支）</p>
+  <img src="source/web/images/logo-readme.png" alt="Gbcserver Cloudflare logo" width="160">
+  <h1>Gbcserver Cloudflare · Workers 免费版</h1>
+  <p>面向绝大多数 Minecraft 服主的零服务器、免绑卡、开箱即用网页与插件后端（独立仓库）</p>
   <p>
-    <a href="https://deploy.workers.cloudflare.com/?url=https://github.com/zhenxun321/gbcserver-go/tree/cloudflare">
+    <a href="https://deploy.workers.cloudflare.com/?url=https://github.com/zhenxun321/gbcserver-cloudflare">
       <img src="https://deploy.workers.cloudflare.com/button" alt="Deploy to Cloudflare">
     </a>
   </p>
   <p>
-    <a href="https://github.com/zhenxun321/gbcserver-go/tree/main">Go 自托管版（main 分支）</a> |
+    <a href="README.en.md">English</a> |
+    <a href="https://github.com/zhenxun321/gbcserver-go">Go 自托管版（gbcserver-go）</a> |
     <a href="https://github.com/zhenxun321/gbcserver-go/releases">下载 GBCPlugin 插件</a> |
     <a href="https://github.com/zhenxun321/gbcserver-plugins">纯插件便携版</a>
   </p>
 </div>
 
-本分支（`cloudflare`）将 Gbcserver-Go 后端完整移植为 **TypeScript + Hono + 单例 SQLite Durable Object + Workers Static Assets** 架构，专为**不想租 VPS、不想折腾反代和 SSL 证书的普通 Minecraft 服主**打造：
+本仓库将 Gbcserver 后端完整实现为 **TypeScript + Hono + 单例 SQLite Durable Object + Workers Static Assets** 架构，专为**不想租 VPS、不想折腾反代和 SSL 证书的普通 Minecraft 服主**打造：
 
 - **零服务器、零公网 IP 依赖**：MC 服务端只要能正常访问外网 HTTPS，即可通过 `GBCPlugin` 接入白名单、兑换码、物品库同步与多服心跳。
 - **免绑卡直接上线**：默认使用 Cloudflare Workers Free 自带的 **SQLite Durable Object** 存储全部业务数据与图片资源（自动走边缘缓存），**不强制开通 R2，不需要绑定信用卡**。
-- **前端与插件 100% 兼容**：直接复用 `source/web/` 前端页面，与 `v1.1.4` 的 `GBCPlugin`（含 L2 多服务器统一控制台）协议完全兼容。
+- **前端与插件 100% 兼容**：直接托管 `source/web/` 前端页面，与 `gbcserver-go` 的 `GBCPlugin`（9 平台发行版，含 L2 多服务器统一控制台）及跨端备份格式完全兼容。
 - **长效稳定在免费额度内**：静态资源走 Workers Static Assets（**静态请求无限免费**）；登录会话、限流、验证码、节点心跳与排行榜/商城热点读缓存均驻留 Durable Object 内存，大幅压低每日 SQLite 写入次数。
 
 ---
@@ -28,25 +29,25 @@
 ### 方式 1：一键部署（最简单，全程点鼠标）
 
 1. 点击页面顶部的 **Deploy to Cloudflare** 按钮，或直接打开：
-   `https://deploy.workers.cloudflare.com/?url=https://github.com/zhenxun321/gbcserver-go/tree/cloudflare`
+   `https://deploy.workers.cloudflare.com/?url=https://github.com/zhenxun321/gbcserver-cloudflare`
 2. 登录 Cloudflare 账号并授权 GitHub（Cloudflare 会自动在你的 GitHub 账号下创建一个副本仓库）。
 3. 保持默认 Worker 名称（默认 `gbcserver`）与构建设置，点击 **Deploy**，约 1 分钟即可完成上线。
 
 ### 方式 2：Cloudflare 控制台关联 GitHub 自动部署（推荐，方便后续同步更新）
 
-1. 在 GitHub 上 Fork 本仓库（确保包含 `cloudflare` 分支）。
+1. 在 GitHub 上 Fork 本仓库（`zhenxun321/gbcserver-cloudflare`）。
 2. 打开 [Cloudflare Dashboard](https://dash.cloudflare.com/) → **Workers & Pages** → **Create** → **Import a repository**。
-3. 选择你 Fork 的 `gbcserver-go` 仓库，在分支中选择 **`cloudflare`**。
+3. 选择你 Fork 的 `gbcserver-cloudflare` 仓库，保持默认分支 **`main`**。
 4. 构建命令留空，部署命令保持默认 `npx wrangler deploy`，点击 **Save and Deploy**。
-5. 后续每次同步上游 `cloudflare` 分支，Cloudflare 会自动构建并更新上线。
+5. 后续每次同步上游 `main` 分支，Cloudflare 会自动构建并更新上线。
 
 ### 方式 3：本地 Wrangler CLI 部署（适合二次开发）
 
 需要本地安装 Node.js 20+：
 
 ```bash
-git clone -b cloudflare https://github.com/zhenxun321/gbcserver-go.git
-cd gbcserver-go
+git clone https://github.com/zhenxun321/gbcserver-cloudflare.git
+cd gbcserver-cloudflare
 npm install
 npx wrangler login
 npx wrangler deploy
@@ -94,7 +95,7 @@ npx wrangler deploy
 
 ## 四、接入 Minecraft 服务端插件（GBCPlugin）
 
-1. 从 [GitHub Releases](https://github.com/zhenxun321/gbcserver-go/releases) 下载对应服务端平台的 `GBCPlugin` JAR（分包提供 9 个独立发行版，覆盖 Bukkit/Spigot/Paper/Purpur/Leaves/Folia `1.8.8–26.4.1`、Sponge `API 7 / 8 / 14` 以及 Fabric `1.20.1 / 1.21.1`、Forge `1.20.1`、NeoForge `1.21.1`），仅将对应的 1 个 JAR 放入服务端 `plugins/`（Bukkit 家族）或 `mods/`（Sponge / Fabric / Forge / NeoForge 家族）目录并启动一次生成配置文件。
+1. 从 [gbcserver-go Releases](https://github.com/zhenxun321/gbcserver-go/releases) 下载对应服务端平台的 `GBCPlugin` JAR（分包提供 9 个独立发行版，覆盖 Bukkit/Spigot/Paper/Purpur/Leaves/Folia `1.8.8–26.4.1`、Sponge `API 7 / 8 / 14` 以及 Fabric `1.20.1 / 1.21.1`、Forge `1.20.1`、NeoForge `1.21.1`），仅将对应的 1 个 JAR 放入服务端 `plugins/`（Bukkit 家族）或 `mods/`（Sponge / Fabric / Forge / NeoForge 家族）目录并启动一次生成配置文件。
 2. 登录网页管理后台 → **服务器管理**：确认默认服务器（`default`）或按需新增多个子服（如 `survival`、`skyblock`）。
 3. 进入 **插件接入**：选择目标服务器，生成一个 `scope=all` 的插件令牌并复制。
 4. 编辑 Minecraft 服务端 `plugins/GBCPlugin/config.yml`（只需填写 `api-url` 和 `plugin-token`，**无需**单独填写服务器 ID，后端已将令牌与目标服务器绑定）：
@@ -182,7 +183,7 @@ Cloudflare Workers 运行时不支持传统 25/465/587 原始 TCP SMTP 连接。
 
 ### 免费版限额与优化
 
-| 资源项 | Cloudflare Free 限额 | 本分支优化方式 |
+| 资源项 | Cloudflare Free 限额 | 本项目优化方式 |
 | --- | --- | --- |
 | Workers 静态资源请求 | **无限免费** | `source/web/` 全量由 Workers Static Assets 托管 |
 | Workers 动态 API 请求 | 100,000 次/天 | 边缘缓存媒体与短周期读缓存，后台实时展示今日估算用量 |
@@ -191,9 +192,9 @@ Cloudflare Workers 运行时不支持传统 25/465/587 原始 TCP SMTP 连接。
 | Durable Object 存储空间 | 5 GB / 账号（单 DO 1 GB） | SQLite 内置媒体模式硬限 200 MB，留足业务表空间 |
 | 单次请求 CPU 时间 | 10 ms | 原生 Web Crypto `PBKDF2-SHA256`（100,000 轮，< 3 ms） |
 
-### 与 Go 自托管版（`main` 分支）的主要差异
+### 与 Go 自托管版（`gbcserver-go`）的主要差异
 
-| 能力项 | Go 自托管版（`main`） | Cloudflare Workers 版（`cloudflare`） |
+| 能力项 | Go 自托管版（`gbcserver-go`） | Cloudflare Workers 版（`gbcserver-cloudflare`） |
 | --- | --- | --- |
 | 邮件发送 | 传统 TCP SMTP（25/465/587） | HTTP 通道（Resend API / 自定义 Webhook） |
 | 图片存储 | 本地磁盘 | 默认 SQLite BLOB（免绑卡）+ 可选 R2 绑定 |

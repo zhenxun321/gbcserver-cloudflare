@@ -1,4 +1,4 @@
-name: Sync Upstream Cloudflare Branch
+name: Sync Upstream Repository
 
 on:
   workflow_dispatch:
@@ -6,11 +6,11 @@ on:
       upstream_repo:
         description: "Upstream GitHub repository (owner/repo)"
         required: false
-        default: "zhenxun321/gbcserver-go"
+        default: "zhenxun321/gbcserver-cloudflare"
       upstream_branch:
         description: "Upstream branch to pull"
         required: false
-        default: "cloudflare"
+        default: "main"
 
 permissions:
   contents: write
@@ -24,10 +24,10 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Pull upstream cloudflare branch and push
+      - name: Pull upstream branch and push
         env:
-          UPSTREAM_REPO: ${{ inputs.upstream_repo || 'zhenxun321/gbcserver-go' }}
-          UPSTREAM_BRANCH: ${{ inputs.upstream_branch || 'cloudflare' }}
+          UPSTREAM_REPO: ${{ inputs.upstream_repo || 'zhenxun321/gbcserver-cloudflare' }}
+          UPSTREAM_BRANCH: ${{ inputs.upstream_branch || 'main' }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

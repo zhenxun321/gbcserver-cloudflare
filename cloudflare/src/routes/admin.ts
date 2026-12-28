@@ -887,7 +887,7 @@ export function registerAdminRoutes(app: Hono<{ Bindings: Env }>): void {
           "User-Agent": `gbcserver-cloudflare/${currentVersion}`,
           "X-GitHub-Api-Version": "2022-11-28",
         };
-        const branch = updCfg.githubBranch || "cloudflare";
+        const branch = updCfg.githubBranch || "main";
         try {
           // 1) 优先调用 GitHub Fork 上游同步 API（适用于 Fork 仓库）
           const mergeResp = await fetch(`https://api.github.com/repos/${updCfg.githubRepo}/merge-upstream`, {
@@ -908,8 +908,8 @@ export function registerAdminRoutes(app: Hono<{ Bindings: Env }>): void {
                 body: JSON.stringify({
                   ref: branch,
                   inputs: {
-                    upstream_repo: "zhenxun321/gbcserver-go",
-                    upstream_branch: "cloudflare",
+                    upstream_repo: "zhenxun321/gbcserver-cloudflare",
+                    upstream_branch: "main",
                   },
                 }),
               },
@@ -989,7 +989,7 @@ export function registerAdminRoutes(app: Hono<{ Bindings: Env }>): void {
           hasUpdate: false,
           canSelfUpdate: true,
           assetName: updateChannelLabel,
-          releaseUrl: "https://github.com/zhenxun321/gbcserver-go/tree/cloudflare",
+          releaseUrl: "https://github.com/zhenxun321/gbcserver-cloudflare",
           checkedAt: Date.now(),
           updating: true,
           updateMessage: msg,
@@ -1000,14 +1000,14 @@ export function registerAdminRoutes(app: Hono<{ Bindings: Env }>): void {
 
     let latestVersion = "";
     let latestTag = "";
-    let releaseUrl = "https://github.com/zhenxun321/gbcserver-go/tree/cloudflare";
+    let releaseUrl = "https://github.com/zhenxun321/gbcserver-cloudflare";
     let releaseNotes = "";
     let hasUpdate = false;
     let checkError = "";
 
     try {
       const pkgRes = await fetch(
-        "https://raw.githubusercontent.com/zhenxun321/gbcserver-go/cloudflare/package.json",
+        "https://raw.githubusercontent.com/zhenxun321/gbcserver-cloudflare/main/package.json",
         {
           headers: {
             "User-Agent": `gbcserver-cloudflare/${currentVersion}`,
@@ -1028,7 +1028,7 @@ export function registerAdminRoutes(app: Hono<{ Bindings: Env }>): void {
 
     if (!latestVersion) {
       try {
-        const res = await fetch("https://api.github.com/repos/zhenxun321/gbcserver-go/releases/latest", {
+        const res = await fetch("https://api.github.com/repos/zhenxun321/gbcserver-cloudflare/releases/latest", {
           headers: {
             "User-Agent": `gbcserver-cloudflare/${currentVersion}`,
             Accept: "application/vnd.github+json",

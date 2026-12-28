@@ -237,7 +237,7 @@ export function validateAdminConfigEntry(key: string, rawValue: string): { ok: t
   if (key === "cfGithubRepo") {
     if (!trimmed) return { ok: true, value: "" };
     if (!isValidGitHubRepoSlug(trimmed)) {
-      return { ok: false, error: "cfGithubRepo 格式应为 owner/repo（例如 yourname/gbcserver-go）" };
+      return { ok: false, error: "cfGithubRepo 格式应为 owner/repo（例如 yourname/gbcserver-cloudflare）" };
     }
     return { ok: true, value: trimmed };
   }

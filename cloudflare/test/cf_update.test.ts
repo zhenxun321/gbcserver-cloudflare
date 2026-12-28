@@ -29,10 +29,10 @@ describe("Cloudflare manual pull update helpers", () => {
   });
 
   it("validates GitHub owner/repo slugs and branch names safely", () => {
-    expect(isValidGitHubRepoSlug("zhenxun321/gbcserver-go")).toBe(true);
+    expect(isValidGitHubRepoSlug("zhenxun321/gbcserver-cloudflare")).toBe(true);
     expect(isValidGitHubRepoSlug("my-org_1/my.repo-2")).toBe(true);
-    expect(isValidGitHubRepoSlug("https://github.com/zhenxun321/gbcserver-go")).toBe(false);
-    expect(isValidGitHubRepoSlug("zhenxun321/gbcserver-go/extra")).toBe(false);
+    expect(isValidGitHubRepoSlug("https://github.com/zhenxun321/gbcserver-cloudflare")).toBe(false);
+    expect(isValidGitHubRepoSlug("zhenxun321/gbcserver-cloudflare/extra")).toBe(false);
     expect(isValidGitHubRepoSlug("../evil")).toBe(false);
     expect(isValidGitHubRepoSlug("")).toBe(false);
 

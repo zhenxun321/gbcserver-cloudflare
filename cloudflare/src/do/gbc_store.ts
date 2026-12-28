@@ -2887,7 +2887,7 @@ export class GbcStoreDO extends DurableObject<Env> {
       mailTemplates: "",
       onlineMode: "false",
       cfGithubRepo: this.env.CF_GITHUB_REPO?.trim() || "",
-      cfGithubBranch: this.env.CF_GITHUB_BRANCH?.trim() || "cloudflare",
+      cfGithubBranch: this.env.CF_GITHUB_BRANCH?.trim() || "main",
     };
 
     const config: Record<string, unknown> = { ...defaults };
@@ -3169,7 +3169,7 @@ export class GbcStoreDO extends DurableObject<Env> {
     return {
       deployHookURL: this.getConfigRaw("cfDeployHookURL")?.trim() || this.env.CF_DEPLOY_HOOK_URL?.trim() || "",
       githubRepo: this.getConfigRaw("cfGithubRepo")?.trim() || this.env.CF_GITHUB_REPO?.trim() || "",
-      githubBranch: this.getConfigRaw("cfGithubBranch")?.trim() || this.env.CF_GITHUB_BRANCH?.trim() || "cloudflare",
+      githubBranch: this.getConfigRaw("cfGithubBranch")?.trim() || this.env.CF_GITHUB_BRANCH?.trim() || "main",
       githubToken: this.getConfigRaw("cfGithubToken")?.trim() || this.env.CF_GITHUB_TOKEN?.trim() || "",
     };
   }

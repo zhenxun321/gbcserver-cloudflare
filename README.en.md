@@ -1,86 +1,73 @@
 <div align="center">
-  <img src="source/web/images/logo-readme.png" alt="Gbcserver-Go logo" width="180">
-  <h1>Gbcserver-Go</h1>
-  <p>Player pages, administration, and plugin services for Minecraft Java servers.</p>
-  <p><a href="README.md">简体中文</a> | <a href="https://github.com/zhenxun321/gbcserver-go/tree/cloudflare">Cloudflare Workers Free Edition</a> | <a href="https://github.com/zhenxun321/gbcserver-go/releases">Downloads and changelogs</a> | <a href="https://github.com/zhenxun321/gbcserver-plugins">Lightweight Plugin Edition</a></p>
+  <img src="source/web/images/logo-readme.png" alt="Gbcserver Cloudflare logo" width="160">
+  <h1>Gbcserver Cloudflare</h1>
+  <p>Zero-server, no-credit-card Minecraft player portal, admin console, and plugin backend on Cloudflare Workers Free.</p>
+  <p>
+    <a href="https://deploy.workers.cloudflare.com/?url=https://github.com/zhenxun321/gbcserver-cloudflare">
+      <img src="https://deploy.workers.cloudflare.com/button" alt="Deploy to Cloudflare">
+    </a>
+  </p>
+  <p>
+    <a href="README.md">简体中文</a> |
+    <a href="https://github.com/zhenxun321/gbcserver-go">Self-Hosted Go Edition (gbcserver-go)</a> |
+    <a href="https://github.com/zhenxun321/gbcserver-go/releases">Download GBCPlugin</a> |
+    <a href="https://github.com/zhenxun321/gbcserver-plugins">Single-JAR Plugin Edition</a>
+  </p>
 </div>
 
-> [!TIP]
-> **No VPS or reverse proxy?**
-> Try the dedicated [**`cloudflare` branch (Cloudflare Workers Free)**](https://github.com/zhenxun321/gbcserver-go/tree/cloudflare) — zero-server, no-credit-card deployment on Cloudflare Workers Free with SQLite Durable Objects, full `source/web/` reuse, and `GBCPlugin` L2 multi-server compatibility:
->
-> [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/zhenxun321/gbcserver-go/tree/cloudflare)  
-> See the [**`cloudflare` branch guide**](https://github.com/zhenxun321/gbcserver-go/tree/cloudflare) for full setup, custom domain binding, HTTP mail, and `GBCPlugin` configuration.
+**Gbcserver Cloudflare** implements the Gbcserver backend using **TypeScript + Hono + singleton SQLite Durable Object + Workers Static Assets**, built for Minecraft server owners who want to run a player web portal and plugin backend without renting a VPS or managing reverse proxies and TLS certificates.
 
-Gbcserver-Go provides player login, check-ins, a points shop, server status, and administrator settings for Minecraft Java servers. The unified `GBCPlugin` provides whitelist synchronization, coupon redemption, and live item catalog sync.
+## Highlights
 
-![Player login page](source/web/images/readme-login.png)
+- **Zero VPS / No Public IP Required**: Any Minecraft server with outbound HTTPS can connect via `GBCPlugin` for whitelist sync, coupon redemption, item catalog sync, and multi-server heartbeats.
+- **No Credit Card Needed**: Stores both structured data and media blobs in Cloudflare Workers Free **SQLite Durable Objects** with edge caching by default (optional Cloudflare R2 upgrade supported via `MEDIA_BUCKET`).
+- **Full Frontend & Plugin Compatibility**: Serves `source/web/` via Workers Static Assets (unlimited free static requests) and stays protocol-compatible with `GBCPlugin` (9 platform builds covering Bukkit/Spigot/Paper/Purpur/Leaves/Folia `1.8.8–26.4.1`, Sponge `API 7/8/14`, Fabric `1.20.1/1.21.1`, Forge `1.20.1`, NeoForge `1.21.1`) and cross-edition backup ZIPs (`gbcserver-go` v1.1.5+).
+- **Free-Tier Friendly**: Sessions, rate limits, verification codes, node heartbeats, and hot leaderboard/shop read caches stay in Durable Object memory to minimize daily SQLite writes.
 
-## Features
+## Deployment
 
-- Player login, account details, daily check-ins, and a toggleable points shop
-- Minecraft server status and seven-day history, including SRV records and an optional secret-authenticated port update webhook
-- Optional SMTP mail service with visual/HTML templates, live previews, and test emails
-- Status alerts via email and customizable webhooks (custom method, headers, outage/recovery templates, and one-click testing)
-- Runtime settings, administrator accounts (with optional TOTP 2FA), plugin access token management, and GitHub release update checks
-- Online SQLite auto-backup (`VACUUM INTO` + ZIP archiving) with scheduled retention and Admin UI download/delete controls, plus cross-platform size-capped `gbcserver.log` rotation and auto-cleanup with live Admin UI settings
-- Whitelist, coupon redemption, and automatic item catalog sync through the unified multi-platform `GBCPlugin` (9 separate edition JARs covering Bukkit/Spigot/Paper/Purpur/Leaves/Folia `1.8.8–26.4.1`, Sponge `API 7 / 8 / 14`, Fabric `1.20.1 / 1.21.1`, Forge `1.20.1`, and NeoForge `1.21.1`; legacy dual plugins are no longer provided or supported since v1.0.9), using a unified `18094` internal listener with **L2 multi-server unified console** support (per-server node status matrix, per-server tokens/shop/coupons/item catalogs, player single-server or one-click all-server authorization) and an optional HTTPS public plugin gateway (with per-node CIDR allowlists, IP rate limiting, and auth-failure auto-ban)
-- High-load pure-Go architecture (zero CGO, 23 native cross-platform targets) with SQLite read/write pool separation, in-memory config snapshots, pre-encoded JSON caches, pooled Gzip, and HTTPS HTTP/2
+### Option 1: One-Click Deploy
 
-## Install
+Click **Deploy to Cloudflare** above, or open:
+`https://deploy.workers.cloudflare.com/?url=https://github.com/zhenxun321/gbcserver-cloudflare`
 
-### Quick auto-install (recommended, interactive & unattended)
+### Option 2: GitHub Fork + Cloudflare Workers Builds (Recommended)
 
-Run the command below in a terminal to launch the **interactive installation wizard** (guides you through version, mirror, install/data directories, HTTP port, startup/systemd mode, and upgrade/uninstall; press Enter to accept defaults):
+1. Fork `zhenxun321/gbcserver-cloudflare`.
+2. In [Cloudflare Dashboard](https://dash.cloudflare.com/) → **Workers & Pages** → **Create** → **Import a repository**, select your fork on the `main` branch.
+3. Keep the build command empty and the deploy command as `npx wrangler deploy`, then click **Save and Deploy**.
 
-Linux / macOS / BSD:
+### Option 3: Local Wrangler CLI
 
-```sh
-curl -fsSL https://raw.githubusercontent.com/zhenxun321/gbcserver-go/main/install.sh | sh
+Requires Node.js 20+:
+
+```bash
+git clone https://github.com/zhenxun321/gbcserver-cloudflare.git
+cd gbcserver-cloudflare
+npm install
+npx wrangler login
+npx wrangler deploy
 ```
 
-Unattended mode (pass `-y` / `--yes` to skip prompts):
+## Connecting `GBCPlugin`
 
-```sh
-# Unattended: set HTTP port to 8080 and start in the background
-curl -fsSL https://raw.githubusercontent.com/zhenxun321/gbcserver-go/main/install.sh | sh -s -- --yes --port 8080 --start
+1. Download the matching `GBCPlugin` JAR for your server platform from [gbcserver-go Releases](https://github.com/zhenxun321/gbcserver-go/releases).
+2. Open `/admin/` on your Worker domain, create or select a server entry, and generate a `scope=all` plugin token under **Plugin Access**.
+3. Configure `plugins/GBCPlugin/config.yml`:
 
-# Unattended: install and start as a Linux systemd service (root)
-curl -fsSL https://raw.githubusercontent.com/zhenxun321/gbcserver-go/main/install.sh | sudo sh -s -- --yes --systemd
+```yaml
+api-url: "https://mc.yourdomain.com/plugin-api"
+plugin-token: "PASTE_YOUR_PLUGIN_TOKEN"
+request-timeout-seconds: 3
 ```
 
-Windows PowerShell (5.1 & 7+, interactive wizard by default):
+## Local Development & Verification
 
-```powershell
-irm https://raw.githubusercontent.com/zhenxun321/gbcserver-go/main/install.ps1 | iex
+```bash
+npm install
+npm run typecheck
+npm test
+node scripts/check-i18n.cjs
+node scripts/check-contracts.cjs
+npm run dev
 ```
-
-For unattended Windows installs via `irm | iex`, set environment variables beforehand (e.g., `$env:GBC_NONINTERACTIVE='1'; $env:GBC_HTTP_PORT='8080'; $env:GBC_START='1'`), or download `install.ps1` and run `.\install.ps1 -Yes ...` (`.\install.ps1 -Help` for all options).
-
-### Manual install
-
-Alternatively, download and extract the ZIP for your platform from [GitHub Releases](https://github.com/zhenxun321/gbcserver-go/releases). The executable inside the ZIP is named `gbcserver.exe` on Windows and `gbcserver` on Linux:
-
-```powershell
-.\gbcserver.exe start --tray
-```
-
-```sh
-./gbcserver start --background
-```
-
-Initial administrator setup is available only from the local machine. For remote deployment, use SSH port forwarding to open the administration page, then set the username and password. Two-factor authentication is optional during setup and can be enabled later in the administration settings. To enable it, add the displayed QR code to an authenticator and enter a verification code. Disabling it requires the administrator password and current verification code.
-
-The default HTTP port is 80. If it is unavailable, set a high port before startup: run `.\gbcserver.exe httpport 8080` in Windows PowerShell or `./gbcserver httpport 8080` on Linux. If the service is already running, run `.\gbcserver.exe reload` in Windows PowerShell or `./gbcserver reload` on Linux after changing the port. Pass the same `--data-dir <directory>` to startup and configuration commands when using a custom data directory.
-
-Game plugins are installed separately. See the plugin guides and deployment documentation in the repository.
-
-## Windows security notice
-
-Windows binaries use a self-signed code-signing certificate. Windows does not trust it by default and may show an unknown publisher or security warning.
-
-## Help
-
-See the [release notes](source/deploy/gbcserver-go发布说明.md), [deployment guide](source/deploy/部署说明.md), [API integration guide](source/deploy/API接口对接.md), [plugin guide](plugins/gbc-plugin/插件说明.md), and [contributing guide](CONTRIBUTING.md).
-
-If you run a single small server and prefer not to host a standalone Go daemon, try the single-JAR lightweight edition [GBCServerPlugin](https://github.com/zhenxun321/gbcserver-plugins) with embedded SQLite and a built-in Web portal.
