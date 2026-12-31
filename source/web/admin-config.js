@@ -871,22 +871,61 @@
     syncFeatureToggles();
   }
 
+  function isConfigToggleEnabled(key) {
+    const toggle = form?.querySelector(`[data-key="${key}"]`);
+    if (!toggle) return false;
+    if (toggle.type === 'checkbox') return Boolean(toggle.checked);
+    return String(toggle.value || '').trim().toLowerCase() === 'true';
+  }
+
   function syncFeatureToggles() {
     form?.querySelectorAll('[data-feature-card]').forEach(card => {
       const key = card.dataset.featureCard;
-      const toggle = form.querySelector(`[data-key="${key}"]`);
-      card.classList.toggle('is-enabled', Boolean(toggle?.checked));
+      card.classList.toggle('is-enabled', isConfigToggleEnabled(key));
     });
     form?.querySelectorAll('[data-toggle-body]').forEach(body => {
       const key = body.dataset.toggleBody;
-      const toggle = form.querySelector(`[data-key="${key}"]`);
-      const enabled = Boolean(toggle?.checked);
+      const enabled = isConfigToggleEnabled(key);
       const wasHidden = body.hidden;
       body.hidden = !enabled;
       if (key === 'mailEnabled' && enabled && wasHidden) {
         scheduleMailPreview(true);
       }
     });
+
+    // 跨模块联动：邮件服务、服务器状态告警与邮件模板场景选项卡
+    const mailEnabled = isConfigToggleEnabled('mailEnabled');
+    const statusMonitorEnabled = isConfigToggleEnabled('statusMonitorEnabled');
+    const statusAlertEmailEnabled = isConfigToggleEnabled('statusAlertEmailEnabled');
+    const statusAlertWebhookEnabled = isConfigToggleEnabled('statusAlertWebhookEnabled');
+    const statusAlertRecoveryEnabled = isConfigToggleEnabled('statusAlertRecoveryEnabled');
+
+    const emailAlertCard = form?.querySelector('#statusAlertSettings');
+    if (emailAlertCard) {
+      emailAlertCard.hidden = !mailEnabled;
+    }
+
+    const effectiveEmailAlert = mailEnabled && statusAlertEmailEnabled;
+    const recoveryCard = form?.querySelector('[data-feature-card="statusAlertRecoveryEnabled"]');
+    if (recoveryCard) {
+      recoveryCard.hidden = !(effectiveEmailAlert || statusAlertWebhookEnabled);
+    }
+
+    const showStatusOutageTab = mailEnabled && statusMonitorEnabled && statusAlertEmailEnabled;
+    const showStatusRecoveryTab = showStatusOutageTab && statusAlertRecoveryEnabled;
+    const outageTab = form?.querySelector('[data-mail-scene="statusOutage"]');
+    const recoveryTab = form?.querySelector('[data-mail-scene="statusRecovery"]');
+    if (outageTab) outageTab.hidden = !showStatusOutageTab;
+    if (recoveryTab) recoveryTab.hidden = !showStatusRecoveryTab;
+    if ((activeMailScene === 'statusOutage' && !showStatusOutageTab)
+      || (activeMailScene === 'statusRecovery' && !showStatusRecoveryTab)) {
+      readMailEditorIntoState();
+      activeMailScene = 'register';
+      renderMailTemplateEditor();
+      if (mailEnabled) {
+        scheduleMailPreview(true);
+      }
+    }
   }
 
   function formatPluginTimestamp(ms) {
@@ -1639,6 +1678,9 @@
   form?.querySelectorAll('.admin-toggle input[type="checkbox"]').forEach(input => {
     input.addEventListener('change', syncFeatureToggles);
   });
+  form?.querySelectorAll('select[data-key]').forEach(select => {
+    select.addEventListener('change', syncFeatureToggles);
+  });
 
   ['#statusAlertWebhookOutageBody', '#statusAlertWebhookRecoveryBody'].forEach(selector => {
     const node = document.querySelector(selector);
@@ -1826,9 +1868,11 @@
   document.querySelector('#admin-setup-form')?.addEventListener('submit', async event => {
     event.preventDefault();
     const button = event.currentTarget.querySelector('[type="submit"]');
-      const notice = document.querySelector('#admin-auth-status');
+    const notice = document.querySelector('#admin-auth-status');
+    const loginNotice = document.querySelector('#admin-login-status');
     button.disabled = true;
     if (notice) notice.textContent = '';
+    if (loginNotice) loginNotice.textContent = '';
     try {
       await responseJSON(await fetch('/api/admin/setup', {
         method: 'POST',
@@ -1842,6 +1886,7 @@
       document.querySelector('#login-page .login-card').style.display = '';
       document.querySelector('#login-username').value = document.querySelector('#setup-username').value;
       if (notice) notice.textContent = '初始化完成，请登录。';
+      if (loginNotice) loginNotice.textContent = '初始化完成，请登录。';
     } catch (error) {
       if (notice) notice.textContent = error.message;
     } finally {
