@@ -37,6 +37,16 @@ import {
   validateAdminConfigEntry,
 } from "./helpers";
 
+const CF_UPDATE_CACHE_TTL_MS = 5 * 60 * 1000;
+let cfUpdateCheckCache: {
+  checkedAt: number;
+  latestVersion: string;
+  latestTag: string;
+  releaseUrl: string;
+  releaseNotes: string;
+  checkError: string;
+} | null = null;
+
 export function registerAdminRoutes(app: Hono<{ Bindings: Env }>): void {
   // 管理员状态检查
   app.on(["GET", "POST"], "/api/admin/status", async (c) => {
@@ -847,13 +857,13 @@ export function registerAdminRoutes(app: Hono<{ Bindings: Env }>): void {
       }
     }
 
-    const currentVersion = (c.env.APP_VERSION || "1.1.5-cf.3").replace(/^v/i, "");
+    const currentVersion = (c.env.APP_VERSION || "1.2.1-cf.1").replace(/^v/i, "");
     const updCfg = await store.getCloudflareUpdateConfig();
     const hasDeployHook = Boolean(updCfg.deployHookURL && isValidCloudflareDeployHookURL(updCfg.deployHookURL));
     const hasGithubSync = Boolean(
       updCfg.githubRepo &&
         isValidGitHubRepoSlug(updCfg.githubRepo) &&
-        isValidGitBranchName(updCfg.githubBranch || "cloudflare") &&
+        isValidGitBranchName(updCfg.githubBranch || "main") &&
         updCfg.githubToken,
     );
     const canSelfUpdate = hasDeployHook || hasGithubSync;
@@ -1004,6 +1014,18 @@ export function registerAdminRoutes(app: Hono<{ Bindings: Env }>): void {
     let releaseNotes = "";
     let hasUpdate = false;
     let checkError = "";
+    let checkedAt = Date.now();
+    let rawErr = "";
+    const now = Date.now();
+    const useCache = action !== "check" && cfUpdateCheckCache && now - cfUpdateCheckCache.checkedAt < CF_UPDATE_CACHE_TTL_MS;
+    if (useCache && cfUpdateCheckCache) {
+      latestVersion = cfUpdateCheckCache.latestVersion;
+      latestTag = cfUpdateCheckCache.latestTag;
+      releaseUrl = cfUpdateCheckCache.releaseUrl;
+      releaseNotes = cfUpdateCheckCache.releaseNotes;
+      checkError = cfUpdateCheckCache.checkError;
+      checkedAt = cfUpdateCheckCache.checkedAt;
+    } else {
 
     try {
       const pkgRes = await fetch(
@@ -1020,10 +1042,14 @@ export function registerAdminRoutes(app: Hono<{ Bindings: Env }>): void {
         if (typeof pkg.version === "string" && pkg.version.trim()) {
           latestVersion = pkg.version.trim().replace(/^v/i, "");
           latestTag = `v${latestVersion}`;
+        } else {
+          rawErr = "上游 package.json 缺少有效版本号";
         }
+      } else {
+        rawErr = `上游 package.json 返回 HTTP ${pkgRes.status}`;
       }
-    } catch {
-      // 回退到 Releases API
+    } catch (err) {
+      rawErr = err instanceof Error ? err.message : "无法连接 raw.githubusercontent.com";
     }
 
     if (!latestVersion) {
@@ -1040,9 +1066,30 @@ export function registerAdminRoutes(app: Hono<{ Bindings: Env }>): void {
           latestTag = latestVersion ? `v${latestVersion}` : "";
           if (data.html_url) releaseUrl = String(data.html_url);
           releaseNotes = String(data.body || "");
+          if (!latestVersion) {
+            checkError = rawErr || "GitHub Release 未包含有效版本号";
+          }
+        } else {
+          checkError = rawErr
+            ? `${rawErr}；回退 GitHub Releases 返回 HTTP ${res.status}`
+            : `GitHub Releases 返回 HTTP ${res.status}`;
         }
       } catch (err) {
-        checkError = err instanceof Error ? err.message : "无法连接 GitHub";
+        const fallbackErr = err instanceof Error ? err.message : "无法连接 GitHub";
+        checkError = rawErr ? `${rawErr}；${fallbackErr}` : fallbackErr;
+      }
+    }
+
+      checkedAt = Date.now();
+      if (!checkError) {
+        cfUpdateCheckCache = {
+          checkedAt,
+          latestVersion,
+          latestTag,
+          releaseUrl,
+          releaseNotes,
+          checkError,
+        };
       }
     }
 
@@ -1050,7 +1097,9 @@ export function registerAdminRoutes(app: Hono<{ Bindings: Env }>): void {
       hasUpdate = true;
     }
 
-    const message = hasUpdate
+    const message = checkError && !latestVersion
+      ? `检测新版本失败：${checkError}`
+      : hasUpdate
       ? canSelfUpdate
         ? `检测到新版本 ${latestTag}，可点击「手动拉取更新」通过 ${updateChannelLabel} 更新部署`
         : `检测到新版本 ${latestTag}；配置 GitHub 同步或 Cloudflare Deploy Hook 后可在后台一键拉取更新`
@@ -1076,7 +1125,7 @@ export function registerAdminRoutes(app: Hono<{ Bindings: Env }>): void {
         canSelfUpdate,
         assetName: updateChannelLabel,
         releaseUrl,
-        checkedAt: Date.now(),
+        checkedAt,
         updating: false,
         error: checkError || undefined,
         deploymentMode: "cloudflare-workers",
