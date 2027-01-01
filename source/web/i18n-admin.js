@@ -1046,5 +1046,6 @@ window.GBC_TRANSLATIONS_ADMIN = {
   '支持多行文本与 http(s):// 链接，保存并修改内容后玩家端将重新弹出一次': 'Supports multi-line text and http(s):// links; saving updated content will trigger the popup once again for players',
   '标题与正文均留空或不在生效时间窗口内时，玩家端会自动隐藏公告与铃铛入口；无需重启服务即刻生效。': 'Hidden automatically on the player page when both title and content are empty or outside the scheduled window; takes effect immediately without restarting.',
   'GBCPlugin 插件接口': 'GBCPlugin Endpoint',
-  '兑换插件（兼容端口）': 'Coupon Plugin (Legacy Port)'
+  '兑换插件（兼容端口）': 'Coupon Plugin (Legacy Port)',
+  '当前物品库来自 MC 插件实时同步，手动拉取在线原版列表将覆盖插件同步结果（不含 Mod 物品）。确定继续吗？': 'The current item catalog was synced live from the MC plugin. Fetching the online vanilla list will overwrite it (excluding modded items). Continue?'
 };
