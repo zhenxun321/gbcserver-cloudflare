@@ -1044,5 +1044,7 @@ window.GBC_TRANSLATIONS_ADMIN = {
   '生效结束时间（可选）': 'End Time (optional)',
   '公告正文': 'Announcement Content',
   '支持多行文本与 http(s):// 链接，保存并修改内容后玩家端将重新弹出一次': 'Supports multi-line text and http(s):// links; saving updated content will trigger the popup once again for players',
-  '标题与正文均留空或不在生效时间窗口内时，玩家端会自动隐藏公告与铃铛入口；无需重启服务即刻生效。': 'Hidden automatically on the player page when both title and content are empty or outside the scheduled window; takes effect immediately without restarting.'
+  '标题与正文均留空或不在生效时间窗口内时，玩家端会自动隐藏公告与铃铛入口；无需重启服务即刻生效。': 'Hidden automatically on the player page when both title and content are empty or outside the scheduled window; takes effect immediately without restarting.',
+  'GBCPlugin 插件接口': 'GBCPlugin Endpoint',
+  '兑换插件（兼容端口）': 'Coupon Plugin (Legacy Port)'
 };
