@@ -242,6 +242,7 @@ export function registerPlayerRoutes(app: Hono<{ Bindings: Env }>): void {
   app.on(["GET", "POST"], "/api/serverStatus", async (c) => {
     return c.json({
       success: true,
+      appVersion: (c.env.APP_VERSION || "1.2.1-cf.1").replace(/^v/i, ""),
       enabled: false,
       disabled: true,
       servers: [],

@@ -1817,6 +1817,18 @@ export class GbcStoreDO extends DurableObject<Env> {
       avatarPath: u.avatar_filename ? `/avatars/${u.avatar_filename}` : null,
       serverStatus,
       serverStatuses,
+      serverOnlineTimes: (() => {
+        const out: Record<string, number> = {};
+        for (const row of this.sql
+          .exec<{ server_id: string; online_time_ms: number }>(
+            "SELECT server_id, online_time_ms FROM user_server_stats WHERE user_id = ?",
+            u.id,
+          )
+          .toArray()) {
+          if (row.server_id) out[row.server_id] = Number(row.online_time_ms) || 0;
+        }
+        return out;
+      })(),
     };
   }
 
